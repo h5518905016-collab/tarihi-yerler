@@ -1,12 +1,93 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>İlk Sitem</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarihi Yerler</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #12151c;
+      color: #f3f4f6;
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+    .sub {
+      color: #9ca3af;
+      margin: 0 0 24px;
+    }
+    .card {
+      background: #1d222d;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #2d3546;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .gallery img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+    .content {
+      padding: 18px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      background: #2b354b;
+      color: #dbeafe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+    p {
+      margin: 0 0 10px;
+      line-height: 1.6;
+      color: #d1d5db;
+    }
+  </style>
 </head>
 <body>
-  <h1>Termux'tan yayında</h1>
-  <p>Bu sayfa GitHub Pages üzerinden yayında.</p>
+  <div class="wrap">
+    <h1>Tarihi Yerler</h1>
+    <p class="sub">GitHub Pages üzerinden yayında</p>
+
+    <article class="card">
+      <div class="gallery">
+        <img src="IMG-20260603-WA0049.jpg" alt="Çanakkale fotoğrafı 1" />
+        <img src="IMG-20260603-WA0039.jpg" alt="Çanakkale fotoğrafı 2" />
+      </div>
+      <div class="content">
+        <span class="tag">Marmara / Çanakkale</span>
+        <h2>Çanakkale</h2>
+        <p>
+          Asya ile Avrupa'yı bağlayan Çanakkale Boğazı kıyısında yer alır; antik
+          kentleri ve 1915 Çanakkale Savaşları'nın hatıralarıyla bilinir.
+        </p>
+        <p>
+          <strong>Öne çıkan noktalar:</strong> Truva Antik Kenti, Gelibolu
+          Tarihi Alanı, Şehitler Abidesi, Aynalı Çarşı.
+        </p>
+      </div>
+    </article>
+  </div>
 </body>
 </html>
+
