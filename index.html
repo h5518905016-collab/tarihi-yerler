@@ -22,7 +22,33 @@
     }
     .sub {
       color: #9ca3af;
-      margin: 0 0 24px;
+      margin: 0 0 18px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .filter-btn {
+      background: #1d222d;
+      color: #d1d5db;
+      border: 1px solid #2d3546;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .filter-btn:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    .filter-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      font-weight: bold;
     }
     .card {
       background: #1d222d;
@@ -30,6 +56,9 @@
       overflow: hidden;
       border: 1px solid #2d3546;
       margin-bottom: 18px;
+    }
+    .card.hidden {
+      display: none;
     }
     .gallery {
       display: grid;
@@ -71,7 +100,13 @@
     <h1>Tarihi Yerler</h1>
     <p class="sub">GitHub Pages üzerinden yayında</p>
 
-    <article class="card">
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Tümü</button>
+      <button class="filter-btn" data-filter="canakkale">Çanakkale</button>
+      <button class="filter-btn" data-filter="aydin">Aydın</button>
+    </div>
+
+    <article class="card" data-city="canakkale">
       <div class="gallery">
         <img src="IMG-20260603-WA0049.jpg" alt="Çanakkale fotoğrafı 1" />
         <img src="IMG-20260603-WA0039.jpg" alt="Çanakkale fotoğrafı 2" />
@@ -90,7 +125,7 @@
       </div>
     </article>
 
-    <article class="card">
+    <article class="card" data-city="aydin">
       <img src="029480d1-648c-4608-97a4-d18d4f98c29f.jpg" alt="Aydın tarihi yer fotoğrafı" />
       <div class="content">
         <span class="tag">Ege / Aydın</span>
@@ -106,5 +141,26 @@
       </div>
     </article>
   </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.card');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const selected = btn.dataset.filter;
+        cards.forEach(card => {
+          if (selected === 'all' || card.dataset.city === selected) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+  </script>
 </body>
 </html>
