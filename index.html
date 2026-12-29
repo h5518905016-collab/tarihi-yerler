@@ -15,6 +15,9 @@
       --accent-text: #111318;
       --tag-bg: #262b36;
       --tag-text: #f5deb3;
+      --like-bg: #2a1d24;
+      --like-border: #7c3aed;
+      --like-text: #fda4af;
     }
 
     body.parchment {
@@ -27,6 +30,9 @@
       --accent-text: #ffffff;
       --tag-bg: #eadfce;
       --tag-text: #6b2d14;
+      --like-bg: #fde8e8;
+      --like-border: #c81e1e;
+      --like-text: #9b1c1c;
     }
 
     * {
@@ -142,6 +148,13 @@
     .content {
       padding: 18px;
     }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
     .tag {
       display: inline-block;
       font-size: 12px;
@@ -149,8 +162,26 @@
       color: var(--tag-text);
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 10px;
       font-weight: bold;
+    }
+    .like-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .like-btn:hover {
+      border-color: var(--like-border);
+    }
+    .like-btn.liked {
+      background: var(--like-bg);
+      border-color: var(--like-border);
+      color: var(--like-text);
     }
     h2 {
       margin: 0 0 10px;
@@ -193,15 +224,19 @@
       <button class="filter-btn active" data-filter="all">Tümü</button>
       <button class="filter-btn" data-filter="canakkale">Çanakkale</button>
       <button class="filter-btn" data-filter="aydin">Aydın</button>
+      <button class="filter-btn" data-filter="favorites">Favoriler</button>
     </div>
 
-    <article class="card" data-city="canakkale">
+    <article class="card" data-city="canakkale" data-id="canakkale">
       <div class="gallery">
         <img src="IMG-20260603-WA0049.jpg" alt="Çanakkale fotoğrafı 1" />
         <img src="IMG-20260603-WA0039.jpg" alt="Çanakkale fotoğrafı 2" />
       </div>
       <div class="content">
-        <span class="tag">Marmara / Çanakkale</span>
+        <div class="card-top">
+          <span class="tag">Marmara / Çanakkale</span>
+          <button class="like-btn" type="button" data-like="canakkale">🤍 Beğen</button>
+        </div>
         <h2>Çanakkale</h2>
         <p>
           Asya ile Avrupa'yı bağlayan Çanakkale Boğazı kıyısında yer alır; antik
@@ -214,10 +249,13 @@
       </div>
     </article>
 
-    <article class="card" data-city="aydin">
+    <article class="card" data-city="aydin" data-id="aydin">
       <img src="029480d1-648c-4608-97a4-d18d4f98c29f.jpg" alt="Aydın tarihi yer fotoğrafı" />
       <div class="content">
-        <span class="tag">Ege / Aydın</span>
+        <div class="card-top">
+          <span class="tag">Ege / Aydın</span>
+          <button class="like-btn" type="button" data-like="aydin">🤍 Beğen</button>
+        </div>
         <h2>Aydın Tarihi Yerleri</h2>
         <p>
           Antik çağdan bu yana önemli yerleşimlere ev sahipliği yapan Aydın;
@@ -231,7 +269,7 @@
     </article>
 
     <div id="emptyMsg" class="empty-msg">
-      Aramanıza uygun tarihi yer bulunamadı.
+      Aramanıza veya seçtiğiniz filtreye uygun tarihi yer bulunamadı.
     </div>
   </div>
 
@@ -241,8 +279,33 @@
     const searchInput = document.getElementById('searchInput');
     const emptyMsg = document.getElementById('emptyMsg');
     const themeToggle = document.getElementById('themeToggle');
+    const likeButtons = document.querySelectorAll('.like-btn');
 
-    let selectedCity = 'all';
+    let selectedFilter = 'all';
+    let likedIds = JSON.parse(localStorage.getItem('tarihi-yerler-likes') || '[]');
+
+    function syncLikeButtons() {
+      likeButtons.forEach(btn => {
+        const id = btn.dataset.like;
+        const isLiked = likedIds.includes(id);
+        btn.classList.toggle('liked', isLiked);
+        btn.textContent = isLiked ? '❤️ Beğenildi' : '🤍 Beğen';
+      });
+    }
+
+    likeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.like;
+        if (likedIds.includes(id)) {
+          likedIds = likedIds.filter(item => item !== id);
+        } else {
+          likedIds.push(id);
+        }
+        localStorage.setItem('tarihi-yerler-likes', JSON.stringify(likedIds));
+        syncLikeButtons();
+        filterCards();
+      });
+    });
 
     function applyTheme(mode) {
       if (mode === 'parchment') {
@@ -269,11 +332,18 @@
       let visibleCount = 0;
 
       cards.forEach(card => {
-        const cityMatch = selectedCity === 'all' || card.dataset.city === selectedCity;
+        const city = card.dataset.city;
+        const id = card.dataset.id;
+
+        const filterMatch =
+          selectedFilter === 'all' ||
+          (selectedFilter === 'favorites' && likedIds.includes(id)) ||
+          city === selectedFilter;
+
         const text = card.innerText.toLocaleLowerCase('tr-TR');
         const searchMatch = text.includes(query);
 
-        if (cityMatch && searchMatch) {
+        if (filterMatch && searchMatch) {
           card.classList.remove('hidden');
           visibleCount++;
         } else {
@@ -288,13 +358,14 @@
       btn.addEventListener('click', () => {
         buttons.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        selectedCity = btn.dataset.filter;
+        selectedFilter = btn.dataset.filter;
         filterCards();
       });
     });
 
     searchInput.addEventListener('input', filterCards);
+
+    syncLikeButtons();
   </script>
 </body>
 </html>
-    
