@@ -192,6 +192,31 @@
       line-height: 1.6;
       color: var(--text);
     }
+    .map-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+    .map-btn:hover {
+      border-color: var(--accent);
+    }
     .empty-msg {
       display: none;
       text-align: center;
@@ -246,6 +271,10 @@
           <strong>Öne çıkan noktalar:</strong> Truva Antik Kenti, Gelibolu
           Tarihi Alanı, Şehitler Abidesi, Aynalı Çarşı.
         </p>
+        <div class="map-links">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Truva+Antik+Kenti+Canakkale" target="_blank" rel="noopener">📍 Truva Antik Kenti</a>
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Canakkale+Sehitler+Abidesi" target="_blank" rel="noopener">📍 Şehitler Abidesi</a>
+        </div>
       </div>
     </article>
 
@@ -265,6 +294,11 @@
           <strong>Öne çıkan noktalar:</strong> Afrodisias Antik Kenti, Didyma
           Apollon Tapınağı, Tralleis (Üç Gözler).
         </p>
+        <div class="map-links">
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Afrodisias+Antik+Kenti+Aydin" target="_blank" rel="noopener">📍 Afrodisias</a>
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Didyma+Apollon+Tapinagi+Aydin" target="_blank" rel="noopener">📍 Didyma</a>
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=Tralleis+Antik+Kenti+Aydin" target="_blank" rel="noopener">📍 Tralleis</a>
+        </div>
       </div>
     </article>
 
