@@ -54,8 +54,14 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 18px;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     h1 {
       margin: 0 0 6px;
@@ -235,7 +241,10 @@
         <h1>Tarihi Yerler</h1>
         <p class="sub">GitHub Pages üzerinden yayında</p>
       </div>
-      <button id="themeToggle" class="theme-btn" type="button">📜 Parşömen Modu</button>
+      <div class="top-actions">
+        <button id="copyBtn" class="theme-btn" type="button">🔗 Bağlantıyı Kopyala</button>
+        <button id="themeToggle" class="theme-btn" type="button">📜 Parşömen Modu</button>
+      </div>
     </div>
 
     <input
@@ -313,10 +322,29 @@
     const searchInput = document.getElementById('searchInput');
     const emptyMsg = document.getElementById('emptyMsg');
     const themeToggle = document.getElementById('themeToggle');
+    const copyBtn = document.getElementById('copyBtn');
     const likeButtons = document.querySelectorAll('.like-btn');
 
     let selectedFilter = 'all';
     let likedIds = JSON.parse(localStorage.getItem('tarihi-yerler-likes') || '[]');
+
+    copyBtn.addEventListener('click', async () => {
+      const siteUrl = 'https://h5518905016-collab.github.io/tarihi-yerler/';
+      try {
+        await navigator.clipboard.writeText(siteUrl);
+      } catch (e) {
+        const temp = document.createElement('input');
+        temp.value = siteUrl;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      copyBtn.textContent = '✅ Kopyalandı!';
+      setTimeout(() => {
+        copyBtn.textContent = '🔗 Bağlantıyı Kopyala';
+      }, 2000);
+    });
 
     function syncLikeButtons() {
       likeButtons.forEach(btn => {
