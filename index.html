@@ -158,8 +158,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 10px;
+    }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .tag {
       display: inline-block;
@@ -170,7 +176,8 @@
       border-radius: 999px;
       font-weight: bold;
     }
-    .like-btn {
+    .like-btn,
+    .speak-btn {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
@@ -188,6 +195,12 @@
       background: var(--like-bg);
       border-color: var(--like-border);
       color: var(--like-text);
+    }
+    .speak-btn:hover,
+    .speak-btn.speaking {
+      border-color: var(--accent);
+      background: var(--tag-bg);
+      color: var(--tag-text);
     }
     h2 {
       margin: 0 0 10px;
@@ -269,7 +282,14 @@
       <div class="content">
         <div class="card-top">
           <span class="tag">Marmara / Çanakkale</span>
-          <button class="like-btn" type="button" data-like="canakkale">🤍 Beğen</button>
+          <div class="card-actions">
+            <button
+              class="speak-btn"
+              type="button"
+              data-speech="Çanakkale. Asya ile Avrupa'yı bağlayan Çanakkale Boğazı kıyısında yer alır; antik kentleri ve 1915 Çanakkale Savaşları'nın hatıralarıyla bilinir. Öne çıkan noktalar: Truva Antik Kenti, Gelibolu Tarihi Alanı, Şehitler Abidesi, Aynalı Çarşı."
+            >🔊 Sesli Dinle</button>
+            <button class="like-btn" type="button" data-like="canakkale">🤍 Beğen</button>
+          </div>
         </div>
         <h2>Çanakkale</h2>
         <p>
@@ -292,7 +312,14 @@
       <div class="content">
         <div class="card-top">
           <span class="tag">Ege / Aydın</span>
-          <button class="like-btn" type="button" data-like="aydin">🤍 Beğen</button>
+          <div class="card-actions">
+            <button
+              class="speak-btn"
+              type="button"
+              data-speech="Aydın Tarihi Yerleri. Antik çağdan bu yana önemli yerleşimlere ev sahipliği yapan Aydın; Afrodisias, Didyma ve Tralleis gibi kalıntılarıyla öne çıkar. Öne çıkan noktalar: Afrodisias Antik Kenti, Didyma Apollon Tapınağı, Tralleis Üç Gözler."
+            >🔊 Sesli Dinle</button>
+            <button class="like-btn" type="button" data-like="aydin">🤍 Beğen</button>
+          </div>
         </div>
         <h2>Aydın Tarihi Yerleri</h2>
         <p>
@@ -324,9 +351,47 @@
     const themeToggle = document.getElementById('themeToggle');
     const copyBtn = document.getElementById('copyBtn');
     const likeButtons = document.querySelectorAll('.like-btn');
+    const speakButtons = document.querySelectorAll('.speak-btn');
 
     let selectedFilter = 'all';
     let likedIds = JSON.parse(localStorage.getItem('tarihi-yerler-likes') || '[]');
+    let activeSpeakBtn = null;
+
+    function resetSpeakButtons() {
+      speakButtons.forEach(btn => {
+        btn.classList.remove('speaking');
+        btn.textContent = '🔊 Sesli Dinle';
+      });
+      activeSpeakBtn = null;
+    }
+
+    speakButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) {
+          alert('Bu tarayıcı sesli okuma özelliğini desteklemiyor.');
+          return;
+        }
+
+        const isSameButton = activeSpeakBtn === btn;
+        window.speechSynthesis.cancel();
+        resetSpeakButtons();
+
+        if (isSameButton) return;
+
+        const utterance = new SpeechSynthesisUtterance(btn.dataset.speech);
+        utterance.lang = 'tr-TR';
+        utterance.rate = 0.98;
+
+        activeSpeakBtn = btn;
+        btn.classList.add('speaking');
+        btn.textContent = '⏹ Durdur';
+
+        utterance.onend = resetSpeakButtons;
+        utterance.onerror = resetSpeakButtons;
+
+        window.speechSynthesis.speak(utterance);
+      });
+    });
 
     copyBtn.addEventListener('click', async () => {
       const siteUrl = 'https://h5518905016-collab.github.io/tarihi-yerler/';
