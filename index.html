@@ -5,44 +5,91 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tarihi Yerler</title>
   <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181c24;
+      --border: #2e3440;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #d4af37;
+      --accent-text: #111318;
+      --tag-bg: #262b36;
+      --tag-text: #f5deb3;
+    }
+
+    body.parchment {
+      --bg: #f5efe6;
+      --card: #fbf8f3;
+      --border: #d8cbb8;
+      --text: #2c241b;
+      --muted: #6b5b4b;
+      --accent: #9c4221;
+      --accent-text: #ffffff;
+      --tag-bg: #eadfce;
+      --tag-text: #6b2d14;
+    }
+
     * {
       box-sizing: border-box;
     }
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #12151c;
-      color: #f3f4f6;
+      background: var(--bg);
+      color: var(--text);
       padding: 24px;
+      transition: background 0.25s, color 0.25s;
     }
     .wrap {
       max-width: 760px;
       margin: 0 auto;
     }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
     h1 {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       font-size: 28px;
     }
     .sub {
-      color: #9ca3af;
-      margin: 0 0 18px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .theme-btn:hover {
+      border-color: var(--accent);
     }
     .search-box {
       width: 100%;
       padding: 12px 16px;
       border-radius: 12px;
-      border: 1px solid #2d3546;
-      background: #1d222d;
-      color: #f3f4f6;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       font-size: 15px;
       margin-bottom: 14px;
       outline: none;
     }
     .search-box::placeholder {
-      color: #9ca3af;
+      color: var(--muted);
     }
     .search-box:focus {
-      border-color: #60a5fa;
+      border-color: var(--accent);
     }
     .filters {
       display: flex;
@@ -51,9 +98,9 @@
       margin-bottom: 22px;
     }
     .filter-btn {
-      background: #1d222d;
-      color: #d1d5db;
-      border: 1px solid #2d3546;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
       padding: 8px 16px;
       border-radius: 999px;
       font-size: 14px;
@@ -61,21 +108,21 @@
       transition: 0.2s;
     }
     .filter-btn:hover {
-      border-color: #60a5fa;
-      color: #ffffff;
+      border-color: var(--accent);
     }
     .filter-btn.active {
-      background: #2563eb;
-      border-color: #2563eb;
-      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
       font-weight: bold;
     }
     .card {
-      background: #1d222d;
+      background: var(--card);
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #2d3546;
+      border: 1px solid var(--border);
       margin-bottom: 18px;
+      transition: background 0.25s, border-color 0.25s;
     }
     .card.hidden {
       display: none;
@@ -98,11 +145,12 @@
     .tag {
       display: inline-block;
       font-size: 12px;
-      background: #2b354b;
-      color: #dbeafe;
+      background: var(--tag-bg);
+      color: var(--tag-text);
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 10px;
+      font-weight: bold;
     }
     h2 {
       margin: 0 0 10px;
@@ -111,14 +159,14 @@
     p {
       margin: 0 0 10px;
       line-height: 1.6;
-      color: #d1d5db;
+      color: var(--text);
     }
     .empty-msg {
       display: none;
       text-align: center;
-      color: #9ca3af;
-      background: #1d222d;
-      border: 1px dashed #2d3546;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
       border-radius: 14px;
       padding: 24px;
     }
@@ -126,8 +174,13 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>Tarihi Yerler</h1>
-    <p class="sub">GitHub Pages üzerinden yayında</p>
+    <div class="topbar">
+      <div>
+        <h1>Tarihi Yerler</h1>
+        <p class="sub">GitHub Pages üzerinden yayında</p>
+      </div>
+      <button id="themeToggle" class="theme-btn" type="button">📜 Parşömen Modu</button>
+    </div>
 
     <input
       type="text"
@@ -187,8 +240,29 @@
     const cards = document.querySelectorAll('.card');
     const searchInput = document.getElementById('searchInput');
     const emptyMsg = document.getElementById('emptyMsg');
+    const themeToggle = document.getElementById('themeToggle');
 
     let selectedCity = 'all';
+
+    function applyTheme(mode) {
+      if (mode === 'parchment') {
+        document.body.classList.add('parchment');
+        themeToggle.textContent = '🌙 Altın & Mermer';
+      } else {
+        document.body.classList.remove('parchment');
+        themeToggle.textContent = '📜 Parşömen Modu';
+      }
+    }
+
+    const savedTheme = localStorage.getItem('tarihi-yerler-theme') || 'dark';
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const isParchment = document.body.classList.contains('parchment');
+      const next = isParchment ? 'dark' : 'parchment';
+      localStorage.setItem('tarihi-yerler-theme', next);
+      applyTheme(next);
+    });
 
     function filterCards() {
       const query = searchInput.value.toLocaleLowerCase('tr-TR').trim();
@@ -223,5 +297,4 @@
   </script>
 </body>
 </html>
-
-      
+    
